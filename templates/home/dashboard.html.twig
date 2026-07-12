@@ -1,0 +1,76 @@
+{% extends 'base.html.twig' %}
+{% block title %}Mon compte — FloraConnect{% endblock %}
+
+{% block body %}
+<section class="section container">
+    <div class="section-title" style="text-align:left;">
+        <h1>Bonjour {{ user.firstName }} 👋</h1>
+        <p>Compte {{ constant('App\\Entity\\User::TYPES')[user.accountType] }} {% if user.city %}· {{ user.city }}{% endif %}</p>
+    </div>
+
+    <div class="dashboard-grid">
+        <div class="stat-card">
+            <div class="stat-number">{{ orders|length }}</div>
+            <p>Commande(s) passée(s)</p>
+        </div>
+        {% if user.isProfessional %}
+            <div class="stat-card">
+                <div class="stat-number">{{ products|length }}</div>
+                <p>Produit(s) publié(s)</p>
+            </div>
+        {% endif %}
+        <div class="stat-card">
+            <a href="{{ path('app_profile_edit') }}" class="btn btn-secondary">Modifier mon profil</a>
+        </div>
+        <div class="stat-card">
+            <a href="{{ path('app_message_inbox') }}" class="btn btn-primary">Messagerie</a>
+        </div>
+    </div>
+
+    <div class="two-col">
+        <div>
+            <h2>Mes commandes récentes</h2>
+            {% if orders|length > 0 %}
+                <table>
+                    <thead><tr><th>Commande</th><th>Date</th><th>Statut</th><th>Total</th><th></th></tr></thead>
+                    <tbody>
+                    {% for order in orders %}
+                        <tr>
+                            <td>#{{ order.id }}</td>
+                            <td>{{ order.createdAt|date('d/m/Y') }}</td>
+                            <td><span class="badge">{{ constant('App\\Entity\\Order::STATUSES')[order.status] }}</span></td>
+                            <td>{{ order.total }} FCFA</td>
+                            <td><a href="{{ path('app_order_show', {id: order.id}) }}">Détails</a></td>
+                        </tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            {% else %}
+                <p class="empty-state">Vous n'avez pas encore passé de commande.</p>
+            {% endif %}
+        </div>
+
+        <div>
+            {% if user.isProfessional %}
+                <h2>Mes produits</h2>
+                <a href="{{ path('app_product_new') }}" class="btn btn-primary btn-block" style="margin-bottom:16px;">+ Publier un produit</a>
+                {% for product in products %}
+                    <div class="card" style="margin-bottom:14px;">
+                        <div class="card-body">
+                            <h3>{{ product.name }}</h3>
+                            <div class="card-price">{{ product.price }} FCFA · Stock : {{ product.stock }}</div>
+                            <a href="{{ path('app_product_edit', {id: product.id}) }}" class="btn btn-small btn-secondary">Modifier</a>
+                        </div>
+                    </div>
+                {% else %}
+                    <p class="empty-state">Aucun produit publié pour le moment.</p>
+                {% endfor %}
+            {% endif %}
+
+            {% if is_granted('ROLE_DECORATEUR') %}
+                <a href="{{ path('app_decoration_index') }}" class="btn btn-secondary btn-block">Voir les demandes de décoration</a>
+            {% endif %}
+        </div>
+    </div>
+</section>
+{% endblock %}

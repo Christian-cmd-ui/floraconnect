@@ -1,0 +1,69 @@
+{% extends 'base.html.twig' %}
+{% block title %}Catalogue — FloraConnect{% endblock %}
+
+{% block body %}
+<section class="section container">
+    <div class="section-title" style="text-align:left;">
+        <h1>Catalogue de produits</h1>
+        <p>Fleurs, compositions et plantes proposées par nos fleuristes et cultivateurs</p>
+    </div>
+
+    <form method="get" class="filter-bar">
+        <div class="form-group">
+            <label for="q">Mot-clé</label>
+            <input type="text" id="q" name="q" value="{{ filters.keyword }}" placeholder="Ex : roses, bouquet...">
+        </div>
+        <div class="form-group">
+            <label for="category">Catégorie</label>
+            <select id="category" name="category">
+                <option value="">Toutes</option>
+                {% for category in categories %}
+                    <option value="{{ category.id }}" {{ filters.categoryId == category.id ? 'selected' : '' }}>{{ category.name }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="form-group">
+            <label for="min">Prix min</label>
+            <input type="number" id="min" name="min" value="{{ filters.minPrice }}">
+        </div>
+        <div class="form-group">
+            <label for="max">Prix max</label>
+            <input type="number" id="max" name="max" value="{{ filters.maxPrice }}">
+        </div>
+        <div class="form-group">
+            <label for="city">Ville du vendeur</label>
+            <input type="text" id="city" name="city" value="{{ filters.city }}">
+        </div>
+        <div class="form-group">
+            <button type="submit" class="btn btn-primary">Rechercher</button>
+        </div>
+    </form>
+
+    {% if products|length > 0 %}
+        <div class="grid">
+            {% for product in products %}
+                <div class="card">
+                    {% if product.image %}
+                        <img class="card-image" src="{{ asset('images/uploads/' ~ product.image) }}" alt="{{ product.name }}">
+                    {% else %}
+                        <div class="card-image-placeholder">🌷</div>
+                    {% endif %}
+                    <div class="card-body">
+                        <h3>{{ product.name }}</h3>
+                        <div class="card-meta">{{ product.category.name }} · Par {{ product.seller.companyName ?? product.seller.fullName }}</div>
+                        <div class="card-price">{{ product.price }} FCFA</div>
+                        <div class="card-footer">
+                            <a href="{{ path('app_product_show', {id: product.id}) }}" class="btn btn-primary btn-block">Voir le produit</a>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="empty-state">
+            <div class="icon">🌱</div>
+            <p>Aucun produit ne correspond à votre recherche.</p>
+        </div>
+    {% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,54 @@
+{% extends 'base.html.twig' %}
+{% block title %}Commande #{{ order.id }} — FloraConnect{% endblock %}
+
+{% block body %}
+<section class="section container">
+    <h1>Commande #{{ order.id }}</h1>
+    <p class="card-meta">Passée le {{ order.createdAt|date('d/m/Y à H:i') }} par {{ order.client.fullName }}</p>
+
+    <div class="two-col">
+        <div>
+            <table>
+                <thead><tr><th>Produit</th><th>Prix unitaire</th><th>Quantité</th><th>Sous-total</th></tr></thead>
+                <tbody>
+                {% for item in order.items %}
+                    <tr>
+                        <td>{{ item.product.name }}</td>
+                        <td>{{ item.unitPrice }} FCFA</td>
+                        <td>{{ item.quantity }}</td>
+                        <td>{{ item.subtotal }} FCFA</td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+            <h2 style="text-align:right; margin-top:20px;">Total : {{ order.total }} FCFA</h2>
+        </div>
+
+        <div>
+            <div class="card"><div class="card-body">
+                <h3>Statut de la commande</h3>
+                <span class="badge">{{ constant('App\\Entity\\Order::STATUSES')[order.status] }}</span>
+
+                {% if is_granted('ROLE_FLEURISTE') or is_granted('ROLE_CULTIVATEUR') or is_granted('ROLE_ADMIN') %}
+                    <form method="post" action="{{ path('app_order_update_status', {id: order.id}) }}" style="margin-top:16px;">
+                        <div class="form-group">
+                            <label for="status">Mettre à jour le statut</label>
+                            <select id="status" name="status">
+                                {% for value, label in constant('App\\Entity\\Order::STATUSES') %}
+                                    <option value="{{ value }}" {{ order.status == value ? 'selected' : '' }}>{{ label }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <button type="submit" class="btn btn-small btn-primary btn-block">Mettre à jour</button>
+                    </form>
+                {% endif %}
+            </div></div>
+
+            <div class="card" style="margin-top:16px;"><div class="card-body">
+                <h3>Adresse de livraison</h3>
+                <p>{{ order.deliveryAddress|nl2br }}</p>
+            </div></div>
+        </div>
+    </div>
+</section>
+{% endblock %}

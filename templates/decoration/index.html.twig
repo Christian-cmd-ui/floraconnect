@@ -1,0 +1,35 @@
+{% extends 'base.html.twig' %}
+{% block title %}Demandes de décoration — FloraConnect{% endblock %}
+
+{% block body %}
+<section class="section container">
+    <div class="section-title" style="text-align:left; display:flex; justify-content:space-between; align-items:center;">
+        <div>
+            <h1>Demandes de décoration</h1>
+            <p>Mariages, anniversaires, événements d'entreprise... trouvez ou proposez vos services de décoration florale</p>
+        </div>
+        {% if app.user %}
+            <a href="{{ path('app_decoration_new') }}" class="btn btn-primary">+ Publier une demande</a>
+        {% endif %}
+    </div>
+
+    {% if requests|length > 0 %}
+        <div class="grid">
+            {% for request in requests %}
+                <div class="card"><div class="card-body">
+                    <h3>{{ request.eventType }}</h3>
+                    <div class="card-meta">📍 {{ request.eventLocation }} · 📅 {{ request.eventDate ? request.eventDate|date('d/m/Y') : 'Date à confirmer' }}</div>
+                    {% if request.budget %}<div class="card-price">Budget : {{ request.budget }} FCFA</div>{% endif %}
+                    <p>{{ request.description|length > 120 ? request.description|slice(0, 120) ~ '...' : request.description }}</p>
+                    <a href="{{ path('app_decoration_show', {id: request.id}) }}" class="btn btn-small btn-secondary">Voir la demande</a>
+                </div></div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="empty-state">
+            <div class="icon">🎉</div>
+            <p>Aucune demande de décoration ouverte pour le moment.</p>
+        </div>
+    {% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,30 @@
+{% extends 'base.html.twig' %}
+{% block title %}Mes commandes — FloraConnect{% endblock %}
+
+{% block body %}
+<section class="section container">
+    <h1>Mes commandes</h1>
+
+    {% if orders|length > 0 %}
+        <table>
+            <thead><tr><th>Commande</th><th>Date</th><th>Statut</th><th>Total</th><th></th></tr></thead>
+            <tbody>
+            {% for order in orders %}
+                <tr>
+                    <td>#{{ order.id }}</td>
+                    <td>{{ order.createdAt|date('d/m/Y H:i') }}</td>
+                    <td><span class="badge">{{ constant('App\\Entity\\Order::STATUSES')[order.status] }}</span></td>
+                    <td>{{ order.total }} FCFA</td>
+                    <td><a href="{{ path('app_order_show', {id: order.id}) }}">Détails</a></td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    {% else %}
+        <div class="empty-state">
+            <div class="icon">📦</div>
+            <p>Vous n'avez pas encore passé de commande.</p>
+        </div>
+    {% endif %}
+</section>
+{% endblock %}

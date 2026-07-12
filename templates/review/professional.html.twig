@@ -1,0 +1,73 @@
+{% extends 'base.html.twig' %}
+{% block title %}{{ professional.companyName ?? professional.fullName }} — FloraConnect{% endblock %}
+
+{% block body %}
+<section class="section container">
+    <div class="two-col">
+        <div>
+            <h1>{{ professional.companyName ?? professional.fullName }}</h1>
+            <p class="card-meta">{{ constant('App\\Entity\\User::TYPES')[professional.accountType] }} · {{ professional.city ?? 'Ville non renseignée' }}</p>
+            <div class="stars">
+                {% if average > 0 %}
+                    {% for i in 1..5 %}{{ i <= average|round ? '★' : '☆' }}{% endfor %}
+                    <span style="color: var(--color-text-muted); font-size:0.85rem;">({{ average }} / 5 — {{ reviews|length }} avis)</span>
+                {% else %}
+                    <span style="color: var(--color-text-muted); font-size:0.9rem;">Aucun avis pour le moment</span>
+                {% endif %}
+            </div>
+
+            <h2 style="margin-top:32px;">Produits proposés</h2>
+            <div class="grid">
+                {% for product in professional.products %}
+                    {% if product.isActive %}
+                        <div class="card"><div class="card-body">
+                            <h3>{{ product.name }}</h3>
+                            <div class="card-price">{{ product.price }} FCFA</div>
+                            <a href="{{ path('app_product_show', {id: product.id}) }}" class="btn btn-small btn-secondary">Voir</a>
+                        </div></div>
+                    {% endif %}
+                {% else %}
+                    <p class="card-meta">Aucun produit publié.</p>
+                {% endfor %}
+            </div>
+
+            <h2 style="margin-top:32px;">Avis clients</h2>
+            {% for review in reviews %}
+                <div class="card" style="margin-bottom:14px;"><div class="card-body">
+                    <div class="stars">{% for i in 1..5 %}{{ i <= review.rating ? '★' : '☆' }}{% endfor %}</div>
+                    <p>{{ review.comment }}</p>
+                    <p class="card-meta">Par {{ review.author.firstName }} · {{ review.createdAt|date('d/m/Y') }}</p>
+                </div></div>
+            {% else %}
+                <p class="card-meta">Ce professionnel n'a pas encore reçu d'avis.</p>
+            {% endfor %}
+        </div>
+
+        <div>
+            {% if app.user and app.user != professional %}
+                <div class="card"><div class="card-body">
+                    <h3>Laisser un avis</h3>
+                    <form method="post" action="{{ path('app_review_new', {id: professional.id}) }}">
+                        <div class="form-group">
+                            <label>Note</label>
+                            <div class="star-input">
+                                {% for i in range(5, 1, -1) %}
+                                    <input type="radio" id="star{{ i }}" name="rating" value="{{ i }}" {{ i == 5 ? 'checked' : '' }}>
+                                    <label for="star{{ i }}">★</label>
+                                {% endfor %}
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="comment">Commentaire</label>
+                            <textarea id="comment" name="comment" required></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-primary btn-block">Publier mon avis</button>
+                    </form>
+                </div></div>
+
+                <a href="{{ path('app_message_conversation', {id: professional.id}) }}" class="btn btn-secondary btn-block" style="margin-top:14px;">Contacter</a>
+            {% endif %}
+        </div>
+    </div>
+</section>
+{% endblock %}

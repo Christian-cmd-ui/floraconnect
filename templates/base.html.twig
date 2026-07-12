@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}FloraConnect{% endblock %}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ asset('css/style.css') }}">
+    {% block stylesheets %}{% endblock %}
+</head>
+<body>
+<header class="site-header">
+    <div class="container header-inner">
+        <a href="{{ path('app_home') }}" class="logo">🌸 FloraConnect</a>
+
+        <button class="nav-toggle" id="navToggle" aria-label="Menu">☰</button>
+
+        <nav class="main-nav" id="mainNav">
+            <a href="{{ path('app_product_index') }}">Catalogue</a>
+            <a href="{{ path('app_professional_index') }}">Professionnels</a>
+            <a href="{{ path('app_decoration_index') }}">Décoration</a>
+            <a href="{{ path('app_cart_show') }}">Panier</a>
+
+            {% if app.user %}
+                <a href="{{ path('app_message_inbox') }}">Messagerie</a>
+                <a href="{{ path('app_dashboard') }}">Mon compte</a>
+                {% if is_granted('ROLE_ADMIN') %}
+                    <a href="{{ path('app_admin_dashboard') }}" class="admin-link">Administration</a>
+                {% endif %}
+                <a href="{{ path('app_logout') }}" class="btn-outline">Déconnexion</a>
+            {% else %}
+                <a href="{{ path('app_login') }}">Connexion</a>
+                <a href="{{ path('app_register') }}" class="btn-primary-small">Inscription</a>
+            {% endif %}
+        </nav>
+    </div>
+</header>
+
+<main>
+    <div class="container flash-container">
+        {% for label, messages in app.flashes %}
+            {% for message in messages %}
+                <div class="flash flash-{{ label }}">{{ message }}</div>
+            {% endfor %}
+        {% endfor %}
+    </div>
+
+    {% block body %}{% endblock %}
+</main>
+
+<footer class="site-footer">
+    <div class="container">
+        <p>&copy; {{ "now"|date("Y") }} FloraConnect — Plateforme de mise en relation dans le secteur floral.</p>
+        <p class="footer-links">
+            <a href="{{ path('app_product_index') }}">Catalogue</a> ·
+            <a href="{{ path('app_professional_index') }}">Annuaire des professionnels</a> ·
+            <a href="{{ path('app_decoration_index') }}">Demandes de décoration</a>
+        </p>
+    </div>
+</footer>
+
+<script src="{{ asset('js/main.js') }}"></script>
+{% block javascripts %}{% endblock %}
+</body>
+</html>

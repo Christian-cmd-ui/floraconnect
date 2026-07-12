@@ -1,0 +1,22 @@
+{% extends 'base.html.twig' %}
+{% block title %}Administration — FloraConnect{% endblock %}
+
+{% block body %}
+<section class="section container">
+    <h1>Administration FloraConnect</h1>
+
+    <div class="dashboard-grid">
+        <div class="stat-card"><div class="stat-number">{{ userCount }}</div><p>Utilisateurs</p></div>
+        <div class="stat-card"><div class="stat-number">{{ productCount }}</div><p>Produits</p></div>
+        <div class="stat-card"><div class="stat-number">{{ orderCount }}</div><p>Commandes</p></div>
+        <div class="stat-card"><div class="stat-number">{{ decorationCount }}</div><p>Demandes de décoration</p></div>
+    </div>
+
+    <div class="grid">
+        <a href="{{ path('app_admin_users') }}" class="card"><div class="card-body"><h3>👤 Utilisateurs</h3><p class="card-meta">Gérer les comptes clients et professionnels</p></div></a>
+        <a href="{{ path('app_admin_products') }}" class="card"><div class="card-body"><h3>🌸 Produits</h3><p class="card-meta">Superviser le catalogue</p></div></a>
+        <a href="{{ path('app_admin_orders') }}" class="card"><div class="card-body"><h3>📦 Commandes</h3><p class="card-meta">Suivre les commandes</p></div></a>
+        <a href="{{ path('app_admin_categories') }}" class="card"><div class="card-body"><h3>🏷️ Catégories</h3><p class="card-meta">Gérer les catégories du catalogue</p></div></a>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,35 @@
+{% extends 'base.html.twig' %}
+{% block title %}Connexion — FloraConnect{% endblock %}
+
+{% block body %}
+<section class="section container">
+    <div class="form-card">
+        <h1>Connexion</h1>
+
+        {% if error %}
+            <div class="form-errors">{{ error.messageKey|trans(error.messageData, 'security') }}</div>
+        {% endif %}
+
+        <form method="post">
+            <div class="form-group">
+                <label for="email">Adresse email</label>
+                <input type="email" id="email" name="email" value="{{ last_username }}" required autofocus>
+            </div>
+            <div class="form-group">
+                <label for="password">Mot de passe</label>
+                <input type="password" id="password" name="password" required>
+            </div>
+            <div class="checkbox-row form-group">
+                <input type="checkbox" id="remember_me" name="_remember_me">
+                <label for="remember_me" style="margin-bottom:0;">Se souvenir de moi</label>
+            </div>
+            <input type="hidden" name="_csrf_token" value="{{ csrf_token('authenticate') }}">
+            <button type="submit" class="btn btn-primary btn-block">Se connecter</button>
+        </form>
+
+        <p style="margin-top:18px; text-align:center;">
+            Pas encore de compte ? <a href="{{ path('app_register') }}">Inscrivez-vous</a>
+        </p>
+    </div>
+</section>
+{% endblock %}

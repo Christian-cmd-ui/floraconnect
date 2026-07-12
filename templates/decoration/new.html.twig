@@ -1,0 +1,40 @@
+{% extends 'base.html.twig' %}
+{% block title %}Nouvelle demande de décoration — FloraConnect{% endblock %}
+
+{% block body %}
+<section class="section container">
+    <div class="form-card">
+        <h1>Publier une demande de décoration</h1>
+
+        <form method="post">
+            <div class="form-group">
+                <label for="eventType">Type d'événement</label>
+                <input type="text" id="eventType" name="eventType" placeholder="Mariage, anniversaire, inauguration..." required>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="eventDate">Date de l'événement</label>
+                    <input type="date" id="eventDate" name="eventDate" required>
+                </div>
+                <div class="form-group">
+                    <label for="budget">Budget approximatif (FCFA)</label>
+                    <input type="number" id="budget" name="budget" min="0">
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="eventLocation">Lieu de l'événement</label>
+                <input type="text" id="eventLocation" name="eventLocation" required>
+            </div>
+
+            <div class="form-group">
+                <label for="description">Description de votre besoin</label>
+                <textarea id="description" name="description" required placeholder="Décrivez le style souhaité, le nombre d'invités, les couleurs..."></textarea>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-block">Publier la demande</button>
+        </form>
+    </div>
+</section>
+{% endblock %}

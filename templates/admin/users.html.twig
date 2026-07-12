@@ -1,0 +1,29 @@
+{% extends 'base.html.twig' %}
+{% block title %}Utilisateurs — Administration FloraConnect{% endblock %}
+
+{% block body %}
+<section class="section container">
+    <h1>Utilisateurs</h1>
+
+    <table>
+        <thead><tr><th>Nom</th><th>Email</th><th>Type</th><th>Ville</th><th>Inscrit le</th><th></th></tr></thead>
+        <tbody>
+        {% for u in users %}
+            <tr>
+                <td>{{ u.fullName }}</td>
+                <td>{{ u.email }}</td>
+                <td><span class="badge">{{ constant('App\\Entity\\User::TYPES')[u.accountType] }}</span></td>
+                <td>{{ u.city }}</td>
+                <td>{{ u.createdAt|date('d/m/Y') }}</td>
+                <td>
+                    <form method="post" action="{{ path('app_admin_user_delete', {id: u.id}) }}" data-confirm="Supprimer cet utilisateur ?">
+                        <input type="hidden" name="_token" value="{{ csrf_token('delete-user-' ~ u.id) }}">
+                        <button type="submit" class="btn btn-small btn-danger">Supprimer</button>
+                    </form>
+                </td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</section>
+{% endblock %}

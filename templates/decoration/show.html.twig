@@ -1,0 +1,42 @@
+{% extends 'base.html.twig' %}
+{% block title %}{{ decorationRequest.eventType }} — FloraConnect{% endblock %}
+
+{% block body %}
+<section class="section container">
+    <div class="two-col">
+        <div>
+            <h1>{{ decorationRequest.eventType }}</h1>
+            <p class="card-meta">
+                📍 {{ decorationRequest.eventLocation }} ·
+                📅 {{ decorationRequest.eventDate ? decorationRequest.eventDate|date('d/m/Y') : 'Date à confirmer' }}
+            </p>
+            {% if decorationRequest.budget %}
+                <p class="card-price">Budget : {{ decorationRequest.budget }} FCFA</p>
+            {% endif %}
+            <p>{{ decorationRequest.description|nl2br }}</p>
+        </div>
+
+        <div>
+            <div class="card"><div class="card-body">
+                <h3>Statut</h3>
+                <span class="badge">{{ constant('App\\Entity\\DecorationRequest::STATUSES')[decorationRequest.status] }}</span>
+
+                <p style="margin-top:14px;"><strong>Demandeur :</strong> {{ decorationRequest.client.fullName }}</p>
+                {% if decorationRequest.decorateur %}
+                    <p><strong>Décorateur assigné :</strong> {{ decorationRequest.decorateur.companyName ?? decorationRequest.decorateur.fullName }}</p>
+                {% endif %}
+
+                {% if is_granted('ROLE_DECORATEUR') and decorationRequest.status == constant('App\\Entity\\DecorationRequest::STATUS_OPEN') %}
+                    <form method="post" action="{{ path('app_decoration_accept', {id: decorationRequest.id}) }}" style="margin-top:14px;">
+                        <button type="submit" class="btn btn-primary btn-block">Accepter cette demande</button>
+                    </form>
+                {% endif %}
+
+                {% if app.user and app.user != decorationRequest.client %}
+                    <a href="{{ path('app_message_conversation', {id: decorationRequest.client.id}) }}" class="btn btn-secondary btn-block" style="margin-top:10px;">Contacter le demandeur</a>
+                {% endif %}
+            </div></div>
+        </div>
+    </div>
+</section>
+{% endblock %}

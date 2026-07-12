@@ -1,0 +1,73 @@
+{% extends 'base.html.twig' %}
+{% block title %}FloraConnect — L'écosystème floral connecté{% endblock %}
+
+{% block body %}
+<section class="hero">
+    <div class="container">
+        <h1>Connectez fleuristes, cultivateurs, décorateurs et clients</h1>
+        <p>FloraConnect facilite l'achat, la vente et la mise en relation autour des fleurs : commandez des compositions, trouvez un décorateur pour votre événement, ou vendez votre production.</p>
+        <div class="hero-actions">
+            <a href="{{ path('app_product_index') }}" class="btn btn-primary">Découvrir le catalogue</a>
+            <a href="{{ path('app_register') }}" class="btn btn-secondary">Créer un compte</a>
+        </div>
+    </div>
+</section>
+
+<section class="section container">
+    <div class="section-title">
+        <h2>Derniers produits ajoutés</h2>
+        <p>Fleurs fraîches, compositions et plantes proposées par nos fleuristes et cultivateurs partenaires</p>
+    </div>
+
+    {% if latestProducts|length > 0 %}
+        <div class="grid">
+            {% for product in latestProducts %}
+                <div class="card">
+                    {% if product.image %}
+                        <img class="card-image" src="{{ asset('images/uploads/' ~ product.image) }}" alt="{{ product.name }}">
+                    {% else %}
+                        <div class="card-image-placeholder">🌷</div>
+                    {% endif %}
+                    <div class="card-body">
+                        <h3>{{ product.name }}</h3>
+                        <div class="card-meta">{{ product.category.name }} · {{ product.seller.city ?? 'Localisation non renseignée' }}</div>
+                        <div class="card-price">{{ product.price }} FCFA</div>
+                        <div class="card-footer">
+                            <a href="{{ path('app_product_show', {id: product.id}) }}" class="btn btn-primary btn-block">Voir le produit</a>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="empty-state">
+            <div class="icon">🌱</div>
+            <p>Aucun produit n'a encore été publié. Soyez le premier fleuriste ou cultivateur à proposer vos créations !</p>
+        </div>
+    {% endif %}
+</section>
+
+<section class="section container">
+    <div class="section-title">
+        <h2>Comment ça marche ?</h2>
+    </div>
+    <div class="grid">
+        <div class="card"><div class="card-body">
+            <h3>🛍️ Pour les clients</h3>
+            <p>Parcourez le catalogue, commandez vos fleurs préférées et publiez une demande de décoration pour votre événement.</p>
+        </div></div>
+        <div class="card"><div class="card-body">
+            <h3>🌸 Pour les fleuristes</h3>
+            <p>Publiez votre catalogue, gérez vos commandes et échangez directement avec vos clients via la messagerie.</p>
+        </div></div>
+        <div class="card"><div class="card-body">
+            <h3>🌾 Pour les cultivateurs</h3>
+            <p>Vendez votre production en direct aux fleuristes et décorateurs, sans intermédiaire.</p>
+        </div></div>
+        <div class="card"><div class="card-body">
+            <h3>🎉 Pour les décorateurs</h3>
+            <p>Consultez les demandes de décoration publiées et proposez vos services pour les événements à proximité.</p>
+        </div></div>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,44 @@
+{% extends 'base.html.twig' %}
+{% block title %}Mon panier — FloraConnect{% endblock %}
+
+{% block body %}
+<section class="section container">
+    <h1>Mon panier</h1>
+
+    {% if items|length > 0 %}
+        <table>
+            <thead><tr><th>Produit</th><th>Prix unitaire</th><th>Quantité</th><th>Sous-total</th><th></th></tr></thead>
+            <tbody>
+            {% for item in items %}
+                <tr>
+                    <td>{{ item.product.name }}</td>
+                    <td>{{ item.product.price }} FCFA</td>
+                    <td>{{ item.quantity }}</td>
+                    <td>{{ item.subtotal }} FCFA</td>
+                    <td>
+                        <form method="post" action="{{ path('app_cart_remove', {id: item.product.id}) }}">
+                            <button type="submit" class="btn btn-small btn-danger">Retirer</button>
+                        </form>
+                    </td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+
+        <div style="text-align:right; margin-top:20px;">
+            <h2>Total : {{ total }} FCFA</h2>
+            {% if app.user %}
+                <a href="{{ path('app_cart_checkout') }}" class="btn btn-primary">Valider la commande</a>
+            {% else %}
+                <a href="{{ path('app_login') }}" class="btn btn-primary">Connectez-vous pour commander</a>
+            {% endif %}
+        </div>
+    {% else %}
+        <div class="empty-state">
+            <div class="icon">🛒</div>
+            <p>Votre panier est vide.</p>
+            <a href="{{ path('app_product_index') }}" class="btn btn-primary">Parcourir le catalogue</a>
+        </div>
+    {% endif %}
+</section>
+{% endblock %}

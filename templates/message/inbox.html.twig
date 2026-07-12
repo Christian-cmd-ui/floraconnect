@@ -1,0 +1,28 @@
+{% extends 'base.html.twig' %}
+{% block title %}Messagerie — FloraConnect{% endblock %}
+
+{% block body %}
+<section class="section container">
+    <h1>Messagerie</h1>
+
+    {% if conversations|length > 0 %}
+        <div class="card">
+            {% for conv in conversations %}
+                <a href="{{ path('app_message_conversation', {id: conv.contact.id}) }}"
+                   style="display:flex; justify-content:space-between; padding:16px 20px; border-bottom:1px solid var(--color-border); color: var(--color-text);">
+                    <div>
+                        <strong>{{ conv.contact.companyName ?? conv.contact.fullName }}</strong>
+                        <p class="card-meta" style="margin:4px 0 0;">{{ conv.lastMessage.content|length > 60 ? conv.lastMessage.content|slice(0, 60) ~ '...' : conv.lastMessage.content }}</p>
+                    </div>
+                    <span class="card-meta">{{ conv.lastMessage.createdAt|date('d/m/Y H:i') }}</span>
+                </a>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="empty-state">
+            <div class="icon">💬</div>
+            <p>Vous n'avez aucune conversation pour le moment. Contactez un professionnel depuis sa fiche produit ou son profil.</p>
+        </div>
+    {% endif %}
+</section>
+{% endblock %}

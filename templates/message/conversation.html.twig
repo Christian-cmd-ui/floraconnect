@@ -1,0 +1,26 @@
+{% extends 'base.html.twig' %}
+{% block title %}Conversation avec {{ contact.fullName }} — FloraConnect{% endblock %}
+
+{% block body %}
+<section class="section container">
+    <h1>{{ contact.companyName ?? contact.fullName }}</h1>
+
+    <div class="chat-window">
+        <div class="chat-messages">
+            {% for message in messages %}
+                <div class="bubble {{ message.sender == app.user ? 'bubble-sent' : 'bubble-received' }}">
+                    {{ message.content }}
+                    <div style="font-size:0.7rem; opacity:0.7; margin-top:4px;">{{ message.createdAt|date('d/m H:i') }}</div>
+                </div>
+            {% else %}
+                <p class="card-meta">Aucun message. Démarrez la conversation !</p>
+            {% endfor %}
+        </div>
+
+        <form class="chat-form" method="post" action="{{ path('app_message_send', {id: contact.id}) }}">
+            <input type="text" name="content" placeholder="Écrivez votre message..." required autocomplete="off">
+            <button type="submit" class="btn btn-primary">Envoyer</button>
+        </form>
+    </div>
+</section>
+{% endblock %}

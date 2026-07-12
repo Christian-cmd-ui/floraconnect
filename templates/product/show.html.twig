@@ -1,0 +1,76 @@
+{% extends 'base.html.twig' %}
+{% block title %}{{ product.name }} — FloraConnect{% endblock %}
+
+{% block body %}
+<section class="section container">
+    <div class="two-col">
+        <div>
+            {% if product.image %}
+                <img src="{{ asset('images/uploads/' ~ product.image) }}" alt="{{ product.name }}" style="width:100%; border-radius: var(--radius); box-shadow: var(--shadow);">
+            {% else %}
+                <div class="card-image-placeholder" style="height:320px; border-radius: var(--radius); font-size:4rem;">🌷</div>
+            {% endif %}
+
+            <h1 style="margin-top:24px;">{{ product.name }}</h1>
+            <div class="card-meta">Catégorie : {{ product.category.name }}</div>
+            <p style="margin-top:16px;">{{ product.description|nl2br }}</p>
+        </div>
+
+        <div>
+            <div class="card">
+                <div class="card-body">
+                    <div class="card-price" style="font-size:1.6rem;">{{ product.price }} FCFA</div>
+                    <p class="card-meta">Stock disponible : {{ product.stock }}</p>
+
+                    {% if app.user %}
+                        <form method="post" action="{{ path('app_cart_add', {id: product.id}) }}">
+                            <div class="form-group">
+                                <label for="quantity">Quantité</label>
+                                <input type="number" id="quantity" name="quantity" value="1" min="1" max="{{ product.stock }}">
+                            </div>
+                            <button type="submit" class="btn btn-primary btn-block" {{ product.stock < 1 ? 'disabled' : '' }}>
+                                {{ product.stock < 1 ? 'Rupture de stock' : 'Ajouter au panier' }}
+                            </button>
+                        </form>
+                    {% else %}
+                        <a href="{{ path('app_login') }}" class="btn btn-primary btn-block">Connectez-vous pour commander</a>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="card" style="margin-top:16px;">
+                <div class="card-body">
+                    <h3>Vendeur</h3>
+                    <p><strong>{{ product.seller.companyName ?? product.seller.fullName }}</strong></p>
+                    <p class="card-meta">{{ product.seller.city ?? 'Ville non renseignée' }}</p>
+                    <div class="stars">
+                        {% if sellerRating > 0 %}
+                            {% for i in 1..5 %}{{ i <= sellerRating|round ? '★' : '☆' }}{% endfor %}
+                            ({{ sellerRating }})
+                        {% else %}
+                            <span style="color: var(--color-text-muted); font-size:0.85rem;">Pas encore d'avis</span>
+                        {% endif %}
+                    </div>
+                    <a href="{{ path('app_review_professional', {id: product.seller.id}) }}" class="btn btn-small btn-secondary" style="margin-top:10px;">Voir le profil & les avis</a>
+                    {% if app.user and app.user != product.seller %}
+                        <a href="{{ path('app_message_conversation', {id: product.seller.id}) }}" class="btn btn-small btn-primary" style="margin-top:8px;">Contacter le vendeur</a>
+                    {% endif %}
+                </div>
+            </div>
+
+            {% if app.user == product.seller or is_granted('ROLE_ADMIN') %}
+                <div class="card" style="margin-top:16px;">
+                    <div class="card-body">
+                        <h3>Gestion</h3>
+                        <a href="{{ path('app_product_edit', {id: product.id}) }}" class="btn btn-small btn-secondary btn-block">Modifier</a>
+                        <form method="post" action="{{ path('app_product_delete', {id: product.id}) }}" data-confirm="Supprimer ce produit ?" style="margin-top:8px;">
+                            <input type="hidden" name="_token" value="{{ csrf_token('delete-product-' ~ product.id) }}">
+                            <button type="submit" class="btn btn-small btn-danger btn-block">Supprimer</button>
+                        </form>
+                    </div>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</section>
+{% endblock %}

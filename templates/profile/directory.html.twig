@@ -1,0 +1,70 @@
+{% extends 'base.html.twig' %}
+{% block title %}Professionnels — FloraConnect{% endblock %}
+
+{% block body %}
+<section class="section container">
+    <div class="section-title" style="text-align:left;">
+        <h1>Annuaire des professionnels</h1>
+        <p>Trouvez un fleuriste, cultivateur ou décorateur près de chez vous</p>
+    </div>
+
+    <form method="get" class="filter-bar">
+        <div class="form-group">
+            <label for="type">Type</label>
+            <select id="type" name="type">
+                <option value="">Tous</option>
+                {% for value, label in types %}
+                    <option value="{{ value }}" {{ filters.type == value ? 'selected' : '' }}>{{ label }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="form-group">
+            <label for="city">Ville</label>
+            <input type="text" id="city" name="city" value="{{ filters.city }}" placeholder="Ex : Yaoundé">
+        </div>
+        <div class="form-group">
+            <label for="radius">Rayon (km)</label>
+            <input type="number" id="radius" name="radius" value="{{ filters.radius }}" placeholder="Ex : 10">
+        </div>
+        <input type="hidden" id="lat" name="lat" value="{{ filters.lat }}">
+        <input type="hidden" id="lng" name="lng" value="{{ filters.lng }}">
+        <div class="form-group">
+            <button type="button" class="btn btn-secondary btn-small" data-geoloc-button
+                    data-lat-target="#lat" data-lng-target="#lng">📍 Ma position</button>
+        </div>
+        <div class="form-group">
+            <button type="submit" class="btn btn-primary">Rechercher</button>
+        </div>
+    </form>
+
+    {% if professionals|length > 0 %}
+        <div class="grid">
+            {% for pro in professionals %}
+                <div class="card"><div class="card-body">
+                    <h3>{{ pro.companyName ?? pro.fullName }}</h3>
+                    <div class="card-meta">{{ constant('App\\Entity\\User::TYPES')[pro.accountType] }} · {{ pro.city ?? 'Ville non renseignée' }}</div>
+                    <div class="stars">
+                        {% if ratings[pro.id] > 0 %}
+                            {% for i in 1..5 %}{{ i <= ratings[pro.id]|round ? '★' : '☆' }}{% endfor %}
+                            <span style="color: var(--color-text-muted); font-size:0.8rem;">({{ ratings[pro.id] }})</span>
+                        {% else %}
+                            <span style="color: var(--color-text-muted); font-size:0.85rem;">Pas encore noté</span>
+                        {% endif %}
+                    </div>
+                    <div class="card-footer" style="margin-top:12px; display:flex; gap:8px;">
+                        <a href="{{ path('app_review_professional', {id: pro.id}) }}" class="btn btn-small btn-secondary">Voir le profil</a>
+                        {% if app.user and app.user != pro %}
+                            <a href="{{ path('app_message_conversation', {id: pro.id}) }}" class="btn btn-small btn-primary">Contacter</a>
+                        {% endif %}
+                    </div>
+                </div></div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="empty-state">
+            <div class="icon">🔍</div>
+            <p>Aucun professionnel ne correspond à votre recherche.</p>
+        </div>
+    {% endif %}
+</section>
+{% endblock %}

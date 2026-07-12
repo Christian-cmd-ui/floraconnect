@@ -1,0 +1,25 @@
+{% extends 'base.html.twig' %}
+{% block title %}Produits — Administration FloraConnect{% endblock %}
+
+{% block body %}
+<section class="section container">
+    <h1>Produits</h1>
+
+    <table>
+        <thead><tr><th>Nom</th><th>Vendeur</th><th>Catégorie</th><th>Prix</th><th>Stock</th><th>Statut</th><th></th></tr></thead>
+        <tbody>
+        {% for product in products %}
+            <tr>
+                <td>{{ product.name }}</td>
+                <td>{{ product.seller.fullName }}</td>
+                <td>{{ product.category.name }}</td>
+                <td>{{ product.price }} FCFA</td>
+                <td>{{ product.stock }}</td>
+                <td><span class="badge {{ product.isActive ? 'badge-accent' : '' }}">{{ product.isActive ? 'Actif' : 'Inactif' }}</span></td>
+                <td><a href="{{ path('app_product_show', {id: product.id}) }}">Voir</a></td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</section>
+{% endblock %}
